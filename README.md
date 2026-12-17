@@ -1,94 +1,92 @@
-# \# FlyGuard: Fruit-Fly-Connectome Defect Detection (Experiment)
+\# FlyGuard: Can a Simulated Fruit Fly Brain Carry Defect Information?
 
-# 
 
-# I tested whether the real fruit fly brain wiring (FlyWire connectome), run as a
 
-# spiking simulation, can act as a feature extractor for finding defects in product photos.
+An experiment using the real fruit fly connectome (FlyWire, 139,255 neurons) as a fixed
 
-# 
+"feature extractor" for finding defective products. Proof of concept, not a production system.
 
-# \## Pipeline
 
-# 1\. Product photo -> 2 simple image numbers (share of bright pixels, brightness spread)
 
-# 2\. Numbers -> firing rates (Hz) for two groups of input neurons
+\## Pipeline
 
-# 3\. Whole-brain simulation (139,255 neurons) -> output firing rates (a "fingerprint")
+1\. Bottle photo -> ResNet18 patch-distance score vs. 209 good training bottles
 
-# 4\. Classifier on the fingerprint -> good vs defect
+&#x20;  ("how unlike a normal bottle is this?")
 
-# 
+2\. Score -> firing rates (Hz) for two groups of sugar-sensing input neurons
 
-# \## Results so far
+3\. Whole-brain spiking simulation (Shiu et al. model, 0.2 s per image) -> firing rates of 274 neurons
 
-# \- Synthetic test (24 fake products, 3 types): fly-brain fingerprints 0.86 accuracy,
+4\. Logistic regression on those rates -> good vs defect
 
-# &#x20; plain classifier on the raw inputs 1.00. The fly brain keeps the information,
 
-# &#x20; but adds nothing on this easy task.
 
-# \- Real bottle photos: (to be filled in)
+The fly brain is frozen: its connections never change. Only the final classifier is trained.
 
-# 
 
-# \## Honest notes
 
-# \- The fly connectome has no built-in defect detector. The brain is used as a fixed
+\## Results
 
-# &#x20; feature extractor, and the classifier is trained on its output.
+MVTec AD "bottle" test set: 83 images (20 good, 63 defect), 5-fold cross-validation repeated 10 times.
 
-# \- The cartoon/animation idea is a visual metaphor, not part of the measurement.
 
-# \# FlyGuard: Fruit-Fly-Connectome Defect Detection (Experiment)
 
-# 
+| Method | AUC | Balanced accuracy |
 
-# I tested whether the real fruit fly brain wiring (FlyWire connectome), run as a
+|---|---|---|
 
-# spiking simulation, can act as a feature extractor for finding defects in product photos.
+| ResNet score (s\_max) alone | 0.999 | 0.960 |
 
-# 
+| Plain classifier on the 2 values sent to the brain | 0.998 | 0.963 |
 
-# \## Pipeline
+| \*\*Fly brain fingerprints (274 neurons)\*\* | \*\*0.996\*\* | \*\*0.969\*\* |
 
-# 1\. Product photo -> 2 simple image numbers (share of bright pixels, brightness spread)
 
-# 2\. Numbers -> firing rates (Hz) for two groups of input neurons
 
-# 3\. Whole-brain simulation (139,255 neurons) -> output firing rates (a "fingerprint")
+\*\*What this shows:\*\* the simulated fly connectome carried the defect information through to its
 
-# 4\. Classifier on the fingerprint -> good vs defect
+output, matching a plain classifier. It did not improve on it. The detection itself comes
 
-# 
+from the ResNet scores.
 
-# \## Results so far
 
-# \- Synthetic test (24 fake products, 3 types): fly-brain fingerprints 0.86 accuracy,
 
-# &#x20; plain classifier on the raw inputs 1.00. The fly brain keeps the information,
+An earlier attempt with crude hand-made features (bright-pixel share, brightness spread)
 
-# &#x20; but adds nothing on this easy task.
+gave fly-brain AUC 0.563, close to chance. Better input information was what mattered.
 
-# \- Real bottle photos: (to be filled in)
 
-# 
 
-# \## Honest notes
+\## Limits
 
-# \- The fly connectome has no built-in defect detector. The brain is used as a fixed
+\- Only 20 good test images, one product type, controlled photos.
 
-# &#x20; feature extractor, and the classifier is trained on its output.
+\- No fixed decision threshold, so the miss rate is not measured.
 
-# \- The cartoon/animation idea is a visual metaphor, not part of the measurement.
+\- The scoring choice (s\_max) and the input Hz ranges were set while looking at the test set,
 
-# 
+&#x20; so the true numbers are probably a bit lower.
 
-# \## Credits
+\- One 0.2 s simulation per image, about 75 s of compute each, so not real time.
 
-# \- Fly brain model: Shiu et al., https://github.com/philshiu/Drosophila\_brain\_model
 
-# \- Connectome data: FlyWire, https://flywire.ai
 
-# \- Images: MVTec AD, bottle category (CC BY-NC-SA 4.0), not included in this repo
+\## Credits
+
+\- Fly brain model: Shiu et al., https://github.com/philshiu/Drosophila\_brain\_model
+
+\- Connectome: FlyWire (https://flywire.ai)
+
+\- Images: MVTec AD, bottle category (CC BY-NC-SA 4.0), not included in this repo
+
+\- The patch-distance scoring is a simplified version of known methods such as PatchCore
+
+
+
+\## Future work
+
+Use only the neurons that carry the signal, an accept/reject readout from the fly's feeding
+
+circuit, and fly-style learning rules.
 
